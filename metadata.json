@@ -1,0 +1,6 @@
+{
+  "name": "GD Coach AI",
+  "description": "An interactive Group Discussion (GD) and speech training coach that helps users build speaking confidence, analyze topic viewpoints, improve grammar, expand vocabulary, and practice on multiple difficulty levels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
