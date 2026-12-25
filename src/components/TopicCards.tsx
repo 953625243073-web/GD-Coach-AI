@@ -1,7 +1,14 @@
+
 import React from "react";
 import { Category, SuggestedTopic, DifficultyLevel } from "../types";
-import { Sparkles, HelpCircle, BookOpen, ChevronRight, RefreshCw, Layers } from "lucide-react";
-import { motion } from "motion/react";
+import {
+  Sparkles,
+  HelpCircle,
+  BookOpen,
+  ChevronRight,
+  RefreshCw,
+  Layers,
+} from "lucide-react";
 
 interface TopicCardsProps {
   categories: Category[];
@@ -30,104 +37,134 @@ export default function TopicCards({
   onRefreshSuggestions,
   refreshing,
 }: TopicCardsProps) {
-  const [activeCategory, setActiveCategory] = React.useState<string>("");
+  const [activeCategory, setActiveCategory] = React.useState("");
 
   React.useEffect(() => {
-    if (categories.length > 0 && !activeCategory) {
-      setActiveCategory(categories[0].categoryName);
+    if (categories.length > 0) {
+      const exists = categories.some(
+        (c) => c.categoryName === activeCategory
+      );
+
+      if (!exists) {
+        setActiveCategory(categories[0].categoryName);
+      }
     }
   }, [categories, activeCategory]);
+
+  const currentCategory = categories.find(
+    (c) => c.categoryName === activeCategory
+  );
 
   const handleSelectTopic = (topic: SuggestedTopic) => {
     setSelectedTopic(topic.title);
     setCustomTopic("");
   };
 
-  const currentCategoryObj = categories.find((c) => c.categoryName === activeCategory);
-
   const selectRandomTopic = () => {
-    if (categories.length === 0) return;
     const allTopics = categories.flatMap((c) => c.topics);
-    if (allTopics.length === 0) return;
-    const item = allTopics[Math.floor(Math.random() * allTopics.length)];
-    setSelectedTopic(item.title);
+
+    if (!allTopics.length) return;
+
+    const randomTopic =
+      allTopics[Math.floor(Math.random() * allTopics.length)];
+
+    setSelectedTopic(randomTopic.title);
     setCustomTopic("");
   };
 
   return (
-    <div id="topic-selector-container" className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-100 pb-5">
+    <section
+      id="topic-selector-container"
+      className="w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 lg:p-8 space-y-7"
+    >
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 border-b border-slate-100 pb-5">
         <div>
-          <h2 className="text-2xl font-black text-slate-900 flex items-center gap-2">
-            <BookOpen className="w-6 h-6 text-indigo-600" />
+          <h2 className="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+            <BookOpen className="w-6 h-6 text-indigo-600 shrink-0" />
             Step 1: Choose or Enter a Topic
           </h2>
-          <p className="text-slate-600 text-base mt-1">Select a trending theme from our categories or type your own.</p>
+          <p className="text-sm sm:text-base text-slate-600 mt-2">
+            Select a trending theme or enter your own discussion topic.
+          </p>
         </div>
-        <div className="flex items-center gap-3">
+
+        <div className="flex flex-wrap gap-2">
           <button
-            id="random-topic-btn"
+            type="button"
             onClick={selectRandomTopic}
-            className="px-4 py-2.5 text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center gap-1.5 transition-colors border border-indigo-100"
+            disabled={!categories.length}
+            className="px-4 py-2.5 text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center gap-2 border border-indigo-100 disabled:opacity-50"
           >
             <Sparkles className="w-4 h-4" />
             Pick Random
           </button>
+
           <button
-            id="refresh-suggestions-btn"
+            type="button"
             onClick={onRefreshSuggestions}
             disabled={refreshing}
-            className="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1.5 transition-colors disabled:opacity-50 border border-slate-200"
+            className="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-2 border border-slate-200 disabled:opacity-50"
           >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
-            Regen List
+            <RefreshCw
+              className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
+            />
+            {refreshing ? "Refreshing..." : "Refresh Topics"}
           </button>
         </div>
       </div>
 
-      {/* Difficulty select */}
       <div className="space-y-3">
-        <label className="text-base font-bold text-slate-800 flex items-center gap-1.5">
+        <label className="text-base font-bold text-slate-800 flex items-center gap-2">
           <Layers className="w-5 h-5 text-indigo-600" />
-          Select Your Speaking Difficulty:
+          Select Your Speaking Difficulty
         </label>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {(["beginner", "intermediate", "advanced"] as const).map((level) => {
-            const isActive = difficulty === level;
-            return (
-              <button
-                key={level}
-                onClick={() => setDifficulty(level)}
-                className={`py-3.5 px-4 rounded-xl border text-base font-bold capitalize transition-all duration-200 ${
-                  isActive
-                    ? "bg-indigo-600 border-indigo-600 text-white shadow-md shadow-indigo-100"
-                    : "border-slate-300 text-slate-800 bg-slate-50 hover:bg-slate-100 hover:border-slate-400"
-                }`}
-              >
-                {level}
-                <span className="block text-xs font-normal opacity-90 mt-1">
-                  {level === "beginner" && "Simple language & word guidance"}
-                  {level === "intermediate" && "Standard professional structures"}
-                  {level === "advanced" && "Challenging prompts & structures"}
-                </span>
-              </button>
-            );
-          })}
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {(["beginner", "intermediate", "advanced"] as const).map(
+            (level) => {
+              const active = difficulty === level;
+
+              return (
+                <button
+                  type="button"
+                  key={level}
+                  onClick={() => setDifficulty(level)}
+                  className={`p-4 rounded-xl border text-left transition-all ${
+                    active
+                      ? "bg-indigo-600 border-indigo-600 text-white shadow-md"
+                      : "bg-slate-50 border-slate-200 text-slate-800 hover:border-indigo-300 hover:bg-indigo-50"
+                  }`}
+                >
+                  <span className="block text-base font-bold capitalize">
+                    {level}
+                  </span>
+                  <span className="block text-xs mt-1 leading-relaxed opacity-90">
+                    {level === "beginner" &&
+                      "Simple language and word guidance"}
+                    {level === "intermediate" &&
+                      "Professional speaking structures"}
+                    {level === "advanced" &&
+                      "Challenging prompts and structures"}
+                  </span>
+                </button>
+              );
+            }
+          )}
         </div>
       </div>
 
-      {/* Category Tabs */}
       {categories.length > 0 && (
         <div className="space-y-4">
-          <div className="flex gap-2.5 pb-2 overflow-x-auto scrollbar-thin">
+          <div className="flex gap-2 overflow-x-auto pb-2">
             {categories.map((cat) => (
               <button
+                type="button"
                 key={cat.categoryName}
                 onClick={() => setActiveCategory(cat.categoryName)}
-                className={`px-4.5 py-2.5 text-sm font-bold whitespace-nowrap rounded-xl transition-all ${
+                className={`shrink-0 px-4 py-2.5 text-sm font-bold rounded-xl transition-all ${
                   activeCategory === cat.categoryName
-                    ? "bg-slate-900 text-white shadow-sm"
-                    : "bg-slate-100 text-slate-800 hover:bg-slate-200"
+                    ? "bg-slate-900 text-white"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                 }`}
               >
                 {cat.categoryName}
@@ -135,26 +172,34 @@ export default function TopicCards({
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {currentCategoryObj?.topics.map((t) => {
-              const isSelected = selectedTopic === t.title;
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {currentCategory?.topics.map((topic) => {
+              const selected = selectedTopic === topic.title;
+
               return (
                 <button
-                  key={t.title}
-                  onClick={() => handleSelectTopic(t)}
-                  className={`text-left p-5 rounded-2xl border transition-all text-sm flex flex-col justify-between min-h-[10.5rem] ${
-                    isSelected
-                      ? "border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-500/10 shadow-sm"
-                      : "border-slate-300 hover:border-slate-400 hover:bg-slate-50 bg-white"
+                  type="button"
+                  key={topic.title}
+                  onClick={() => handleSelectTopic(topic)}
+                  className={`text-left p-5 rounded-xl border transition-all min-h-40 flex flex-col justify-between ${
+                    selected
+                      ? "border-indigo-600 bg-indigo-50 ring-2 ring-indigo-100"
+                      : "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50"
                   }`}
                 >
-                  <div className="space-y-2">
-                    <h4 className="font-extrabold text-slate-950 text-base leading-snug line-clamp-2">{t.title}</h4>
-                    <p className="text-slate-700 font-medium text-xs leading-relaxed line-clamp-3">{t.description}</p>
+                  <div>
+                    <h4 className="font-bold text-slate-900 text-base leading-snug">
+                      {topic.title}
+                    </h4>
+                    <p className="text-sm text-slate-600 mt-2 leading-relaxed">
+                      {topic.description}
+                    </p>
                   </div>
-                  {isSelected && (
-                    <span className="text-sm text-indigo-700 font-extrabold flex items-center mt-3">
-                      Selected <ChevronRight className="w-4 h-4 ml-0.5" />
+
+                  {selected && (
+                    <span className="text-sm text-indigo-700 font-bold flex items-center mt-4">
+                      Selected
+                      <ChevronRight className="w-4 h-4 ml-1" />
                     </span>
                   )}
                 </button>
@@ -164,33 +209,32 @@ export default function TopicCards({
         </div>
       )}
 
-      {/* Custom Topic Input */}
-      <div className="space-y-3 border-t border-slate-200 pt-6">
-        <label className="text-base font-bold text-slate-800 flex items-center gap-1.5">
-          <HelpCircle className="w-5 h-5 text-indigo-500" />
-          Or, Enter Custom Topic:
+      <div className="border-t border-slate-200 pt-6 space-y-3">
+        <label className="text-base font-bold text-slate-800 flex items-center gap-2">
+          <HelpCircle className="w-5 h-5 text-indigo-600" />
+          Or, Enter Your Own Topic
         </label>
-        <div className="flex gap-2">
-          <input
-            id="custom-topic-input"
-            type="text"
-            value={customTopic}
-            onChange={(e) => {
-              setCustomTopic(e.target.value);
-              setSelectedTopic(""); // Clear select
-            }}
-            placeholder="e.g. Is artificial intelligence making human creativity obsolete?"
-            className="flex-1 px-5 py-4 text-base font-medium border border-slate-300 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 bg-white text-slate-900 placeholder-slate-400"
-          />
-        </div>
+
+        <input
+          id="custom-topic-input"
+          type="text"
+          value={customTopic}
+          onChange={(e) => {
+            setCustomTopic(e.target.value);
+            setSelectedTopic("");
+          }}
+          placeholder="e.g. Is AI changing the future of education?"
+          className="w-full px-4 py-3.5 text-sm sm:text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 bg-white text-slate-900 placeholder-slate-400"
+        />
       </div>
 
-      <div className="flex justify-end pt-3">
+      <div className="pt-2">
         <button
           id="analyze-topic-btn"
+          type="button"
           onClick={onAnalyze}
           disabled={loading || (!selectedTopic && !customTopic.trim())}
-          className="w-full md:w-auto px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-base font-bold shadow-lg shadow-indigo-100 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 flex items-center justify-center gap-2.5 cursor-pointer"
+          className="w-full px-6 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-base font-bold shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {loading ? (
             <>
@@ -205,6 +249,6 @@ export default function TopicCards({
           )}
         </button>
       </div>
-    </div>
+    </section>
   );
 }
