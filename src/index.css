@@ -1,13 +1,32 @@
+
 @import "tailwindcss";
+
+/* Explicitly detect React and TypeScript files */
+@source "./";
 
 html {
   scroll-behavior: smooth;
 }
 
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   min-width: 320px;
+  min-height: 100vh;
   background: #f8fafc;
   color: #0f172a;
   font-family: Inter, system-ui, sans-serif;
+}
+
+button {
+  cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
 }
