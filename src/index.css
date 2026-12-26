@@ -1,8 +1,5 @@
-
 @import "tailwindcss";
-
-/* Explicitly detect React and TypeScript files */
-@source "./";
+@source "../";
 
 html {
   scroll-behavior: smooth;
